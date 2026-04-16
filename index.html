@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Le produit scalaire - Première</title>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <h1>📐 Le produit scalaire</h1>
+  <p>Cours interactif de Mathématiques - Classe de Première (<a href="https://eduscol.education.gouv.fr/sites/default/files/document/spe632annexe1063168pdf-84156.pdf" target="_blank" rel="noopener noreferrer">BO</a>)</p>
+</header>
+
+<nav>
+  <button class="nav-btn active" data-section="intro">Introduction</button>
+  <button class="nav-btn" data-section="projection">1. Définition par projection</button>
+  <button class="nav-btn" data-section="cosinus">2. Avec le cosinus</button>
+  <button class="nav-btn" data-section="coords">3. Avec les coordonnées</button>
+  <button class="nav-btn" data-section="proprietes">4. Propriétés</button>
+  <button class="nav-btn" data-section="applications">5. Applications</button>
+  <button class="nav-btn" data-section="exercices">Exercices</button>
+  <button class="nav-btn" data-section="quiz">Quiz</button>
+  <button class="nav-btn" data-section="contact">Contact</button>
+</nav>
+
+<main>
+
+<!-- INTRODUCTION -->
+<div id="intro" class="section active">
+  <h2>Introduction</h2>
+  <p>Le <strong>produit scalaire</strong> est une opération qui prend deux vecteurs et qui renvoie un nombre réel (un scalaire). C'est un outil fondamental qui permet de :</p>
+  <ul style="margin: 15px 0 15px 30px;">
+    <li>Calculer des angles entre des vecteurs</li>
+    <li>Caractériser l'orthogonalité (perpendicularité)</li>
+    <li>Calculer des longueurs et des distances</li>
+    <li>Démontrer des propriétés géométriques</li>
+    <li>Résoudre des problèmes de physique (travail d'une force...)</li>
+  </ul>
+
+  <div class="definition">
+    <strong>Notation :</strong> Le produit scalaire de deux vecteurs \(\vec{u}\) et \(\vec{v}\) se note \(\vec{u} \cdot \vec{v}\) (lire « \(\vec{u}\) scalaire \(\vec{v}\) »).
+  </div>
+
+  <h3>Plan du chapitre</h3>
+  <ol style="margin-left: 30px;">
+    <li><strong>Définition par la projection orthogonale</strong> (approche géométrique)</li>
+    <li><strong>Expression avec le cosinus de l'angle</strong></li>
+    <li><strong>Expression avec les coordonnées</strong> dans une base orthonormée</li>
+    <li><strong>Propriétés algébriques</strong> (symétrie, bilinéarité)</li>
+    <li><strong>Applications</strong> : orthogonalité, identités remarquables, théorème d'Al-Kashi</li>
+  </ol>
+</div>
+
+<!-- SECTION 1: PROJECTION -->
+<div id="projection" class="section">
+  <h2>1. Définition par la projection orthogonale</h2>
+  
+  <div class="definition">
+    <strong>Définition.</strong> Soient \(A\), \(B\) et \(C\) trois points du plan tels que \(A \neq B\). On note \(H\) le <strong>projeté orthogonal</strong> du point \(C\) sur la droite \((AB)\).
+    <div class="formula-display">
+      \(\overrightarrow{AB} \cdot \overrightarrow{AC} = \overline{AH} \times AB\)
+    </div>
+    où \(\overline{AH}\) est la <strong>mesure algébrique</strong> du vecteur \(\overrightarrow{AH}\) sur l'axe orienté \((AB)\) et \(AB = \|\overrightarrow{AB}\|\).
+  </div>
+
+  <div class="property">
+    <strong>Mesure algébrique \(\overline{AH}\) :</strong>
+    <ul style="margin-left: 20px;">
+      <li>\(\overline{AH} > 0\) si \(\overrightarrow{AH}\) est dans le même sens que \(\overrightarrow{AB}\)</li>
+      <li>\(\overline{AH} < 0\) si \(\overrightarrow{AH}\) est dans le sens contraire de \(\overrightarrow{AB}\)</li>
+      <li>\(\overline{AH} = 0\) si \(H = A\)</li>
+    </ul>
+  </div>
+
+  <h3>🎯 Animation interactive : les 6 configurations</h3>
+  <p>Faites varier l'angle \(\theta = (\overrightarrow{AB}, \overrightarrow{AC})\) à l'aide du curseur ou cliquez sur une configuration :</p>
+
+  <canvas id="canvasProj" width="800" height="500"></canvas>
+  
+  <div class="controls">
+    <label>Angle θ : <input type="range" id="thetaSlider" min="0" max="628" value="60"></label>
+    <span id="thetaValue">0.60 rad</span>
+    <button id="playBtn">▶️ Animer</button>
+    <button id="pauseBtn">⏸️ Pause</button>
+  </div>
+
+  <div class="config-buttons">
+    <button onclick="setTheta(0.7)">Config 1 (0 &lt; θ &lt; π/2)</button>
+    <button onclick="setTheta(Math.PI/2)">Config 2 (θ = π/2)</button>
+    <button onclick="setTheta(2.2)">Config 3 (π/2 &lt; θ &lt; π)</button>
+    <button onclick="setTheta(3.7)">Config 4 (π &lt; θ &lt; 3π/2)</button>
+    <button onclick="setTheta(3*Math.PI/2)">Config 5 (θ = 3π/2)</button>
+    <button onclick="setTheta(5.5)">Config 6 (3π/2 &lt; θ &lt; 2π)</button>
+  </div>
+
+  <div class="info-box">
+    <div class="info-item"><div class="label">θ (rad)</div><div class="value" id="infoTheta">-</div></div>
+    <div class="info-item"><div class="label">‖AB‖</div><div class="value" id="infoAB">-</div></div>
+    <div class="info-item"><div class="label">AH (algébrique)</div><div class="value" id="infoAH">-</div></div>
+    <div class="info-item"><div class="label">AB · AC</div><div class="value" id="infoPS">-</div></div>
+  </div>
+
+  <h3>📋 Tableau récapitulatif des 6 configurations</h3>
+  <table>
+    <tr>
+      <th>Config</th>
+      <th>Angle θ</th>
+      <th>Position de H</th>
+      <th>Signe de \(\overline{AH}\)</th>
+      <th>Signe du produit scalaire</th>
+    </tr>
+    <tr><td>1</td><td>\(0 < \theta < \frac{\pi}{2}\)</td><td>Sur \([AB)\), du côté de B</td><td>+</td><td><strong style="color:green">Positif</strong></td></tr>
+    <tr><td>2</td><td>\(\theta = \frac{\pi}{2}\)</td><td>H = A</td><td>0</td><td><strong>Nul (orthogonalité)</strong></td></tr>
+    <tr><td>3</td><td>\(\frac{\pi}{2} < \theta < \pi\)</td><td>De l'autre côté de A</td><td>−</td><td><strong style="color:red">Négatif</strong></td></tr>
+    <tr><td>4</td><td>\(\pi < \theta < \frac{3\pi}{2}\)</td><td>De l'autre côté de A</td><td>−</td><td><strong style="color:red">Négatif</strong></td></tr>
+    <tr><td>5</td><td>\(\theta = \frac{3\pi}{2}\)</td><td>H = A</td><td>0</td><td><strong>Nul (orthogonalité)</strong></td></tr>
+    <tr><td>6</td><td>\(\frac{3\pi}{2} < \theta < 2\pi\)</td><td>Sur \([AB)\), du côté de B</td><td>+</td><td><strong style="color:green">Positif</strong></td></tr>
+  </table>
+
+  <div class="example">
+    <strong>Exemple :</strong> Si \(AB = 4\), \(AC = 3\) et l'angle \(\widehat{BAC} = 60°\), alors \(H\) est sur \([AB)\) et \(\overline{AH} = AC \cos(60°) = 3 \times 0{,}5 = 1{,}5\). Donc \(\overrightarrow{AB} \cdot \overrightarrow{AC} = 1{,}5 \times 4 = 6\).
+  </div>
+</div>
+
+<!-- SECTION 2: COSINUS -->
+<div id="cosinus" class="section">
+  <h2>2. Expression avec le cosinus</h2>
+
+  <div class="property">
+    <strong>Théorème.</strong> Pour tous vecteurs non nuls \(\vec{u} = \overrightarrow{AB}\) et \(\vec{v} = \overrightarrow{AC}\) :
+    <div class="formula-display">
+      \(\vec{u} \cdot \vec{v} = \|\vec{u}\| \times \|\vec{v}\| \times \cos(\vec{u}, \vec{v})\)
+    </div>
+  </div>
+
+  <h3>Démonstration</h3>
+  <p>Dans le triangle \(AHC\) rectangle en \(H\), on a :</p>
+  <p style="text-align:center; margin: 10px;">\(\overline{AH} = AC \cos(\theta)\) où \(\theta = (\overrightarrow{AB}, \overrightarrow{AC})\)</p>
+  <p>Donc :</p>
+  <p style="text-align:center;">\(\overrightarrow{AB} \cdot \overrightarrow{AC} = \overline{AH} \times AB = AB \times AC \times \cos(\theta)\)</p>
+
+  <h3>🎯 Visualisation : produit scalaire et cosinus</h3>
+  <canvas id="canvasCos" width="800" height="450"></canvas>
+  <div class="controls">
+    <label>Angle θ : <input type="range" id="cosSlider" min="0" max="360" value="60"></label>
+    <span id="cosThetaVal">60°</span>
+  </div>
+
+  <div class="info-box">
+    <div class="info-item"><div class="label">cos(θ)</div><div class="value" id="cosVal">-</div></div>
+    <div class="info-item"><div class="label">‖u‖ × ‖v‖</div><div class="value" id="cosNorm">-</div></div>
+    <div class="info-item"><div class="label">u · v</div><div class="value" id="cosPS">-</div></div>
+  </div>
+
+  <div class="example">
+    <strong>Exemple 1.</strong> \(\|\vec{u}\| = 5\), \(\|\vec{v}\| = 3\), \(\theta = 30°\).
+    <br>\(\vec{u} \cdot \vec{v} = 5 \times 3 \times \cos(30°) = 15 \times \frac{\sqrt{3}}{2} \approx 12{,}99\)
+  </div>
+
+  <div class="example">
+    <strong>Exemple 2.</strong> \(\|\vec{u}\| = 4\), \(\|\vec{v}\| = 6\), \(\theta = 120°\).
+    <br>\(\vec{u} \cdot \vec{v} = 4 \times 6 \times \cos(120°) = 24 \times (-0{,}5) = -12\)
+  </div>
+
+  <div class="property">
+    <strong>Cas particuliers :</strong>
+    <ul style="margin-left: 20px;">
+      <li>Si \(\vec{u}\) et \(\vec{v}\) sont <strong>colinéaires de même sens</strong> : \(\theta = 0\), donc \(\vec{u} \cdot \vec{v} = \|\vec{u}\| \times \|\vec{v}\|\)</li>
+      <li>Si \(\vec{u}\) et \(\vec{v}\) sont <strong>colinéaires de sens contraires</strong> : \(\theta = \pi\), donc \(\vec{u} \cdot \vec{v} = -\|\vec{u}\| \times \|\vec{v}\|\)</li>
+      <li>Si \(\vec{u}\) et \(\vec{v}\) sont <strong>orthogonaux</strong> : \(\cos(\theta) = 0\), donc \(\vec{u} \cdot \vec{v} = 0\)</li>
+    </ul>
+  </div>
+
+  <div class="property">
+    <strong>Carré scalaire.</strong> Pour tout vecteur \(\vec{u}\) :
+    <div class="formula-display">
+      \(\vec{u} \cdot \vec{u} = \|\vec{u}\|^2 = \vec{u}^{\,2}\)
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: COORDONNÉES -->
+<div id="coords" class="section">
+  <h2>3. Expression avec les coordonnées</h2>
+
+  <div class="property">
+    <strong>Théorème.</strong> Le plan est muni d'un repère <strong>orthonormé</strong> \((O, \vec{i}, \vec{j})\). Soient \(\vec{u}(x\,;\,y)\) et \(\vec{v}(x'\,;\,y')\) deux vecteurs.
+    <div class="formula-display">
+      \(\vec{u} \cdot \vec{v} = xx' + yy'\)
+    </div>
+  </div>
+
+  <h3>Démonstration</h3>
+  <p>On décompose : \(\vec{u} = x\vec{i} + y\vec{j}\) et \(\vec{v} = x'\vec{i} + y'\vec{j}\).</p>
+  <p>Par bilinéarité du produit scalaire (admise ici) :</p>
+  <p style="text-align:center;">\(\vec{u} \cdot \vec{v} = xx'(\vec{i} \cdot \vec{i}) + xy'(\vec{i} \cdot \vec{j}) + yx'(\vec{j} \cdot \vec{i}) + yy'(\vec{j} \cdot \vec{j})\)</p>
+  <p>Comme la base est orthonormée : \(\vec{i} \cdot \vec{i} = \vec{j} \cdot \vec{j} = 1\) et \(\vec{i} \cdot \vec{j} = 0\).</p>
+  <p style="text-align:center;">Donc \(\vec{u} \cdot \vec{v} = xx' + yy'\).</p>
+
+  <h3>🎯 Calculateur interactif</h3>
+  <canvas id="canvasCoord" width="800" height="500"></canvas>
+  
+  <div class="controls">
+    <label>x : <input type="number" id="ux" value="3" step="0.5" style="width:60px"></label>
+    <label>y : <input type="number" id="uy" value="2" step="0.5" style="width:60px"></label>
+    <label>x' : <input type="number" id="vx" value="1" step="0.5" style="width:60px"></label>
+    <label>y' : <input type="number" id="vy" value="4" step="0.5" style="width:60px"></label>
+    <button onclick="updateCoord()">Calculer</button>
+  </div>
+
+  <div class="info-box">
+    <div class="info-item"><div class="label">‖u‖</div><div class="value" id="normU">-</div></div>
+    <div class="info-item"><div class="label">‖v‖</div><div class="value" id="normV">-</div></div>
+    <div class="info-item"><div class="label">u · v</div><div class="value" id="psCoord">-</div></div>
+    <div class="info-item"><div class="label">cos(θ)</div><div class="value" id="cosAngle">-</div></div>
+    <div class="info-item"><div class="label">θ</div><div class="value" id="angleDeg">-</div></div>
+  </div>
+
+  <div class="property">
+    <strong>Norme d'un vecteur.</strong> Pour \(\vec{u}(x\,;\,y)\) :
+    <div class="formula-display">
+      \(\|\vec{u}\| = \sqrt{x^2 + y^2}\)
+    </div>
+  </div>
+
+  <div class="example">
+    <strong>Exemple.</strong> \(\vec{u}(3\,;\,2)\) et \(\vec{v}(1\,;\,4)\).
+    <br>\(\vec{u} \cdot \vec{v} = 3 \times 1 + 2 \times 4 = 3 + 8 = 11\)
+    <br>\(\|\vec{u}\| = \sqrt{9+4} = \sqrt{13}\), \(\|\vec{v}\| = \sqrt{1+16} = \sqrt{17}\)
+    <br>\(\cos(\theta) = \dfrac{11}{\sqrt{13} \times \sqrt{17}} \approx 0{,}740\), donc \(\theta \approx 42{,}3°\)
+  </div>
+</div>
+
+<!-- SECTION 4: PROPRIÉTÉS -->
+<div id="proprietes" class="section">
+  <h2>4. Propriétés algébriques</h2>
+
+  <div class="property">
+    <strong>Symétrie.</strong> Pour tous vecteurs \(\vec{u}\) et \(\vec{v}\) :
+    <div class="formula-display">
+      \(\vec{u} \cdot \vec{v} = \vec{v} \cdot \vec{u}\)
+    </div>
+  </div>
+
+  <div class="property">
+    <strong>Bilinéarité.</strong> Pour tous vecteurs \(\vec{u}, \vec{v}, \vec{w}\) et tout réel \(k\) :
+    <ul style="margin: 10px 0 10px 20px;">
+      <li>\((\vec{u} + \vec{v}) \cdot \vec{w} = \vec{u} \cdot \vec{w} + \vec{v} \cdot \vec{w}\)</li>
+      <li>\(\vec{u} \cdot (\vec{v} + \vec{w}) = \vec{u} \cdot \vec{v} + \vec{u} \cdot \vec{w}\)</li>
+      <li>\((k\vec{u}) \cdot \vec{v} = \vec{u} \cdot (k\vec{v}) = k(\vec{u} \cdot \vec{v})\)</li>
+    </ul>
+  </div>
+
+  <h3>Identités remarquables</h3>
+  <div class="property">
+    Pour tous vecteurs \(\vec{u}\) et \(\vec{v}\) :
+    <div class="formula-display">
+      \(\|\vec{u} + \vec{v}\|^2 = \|\vec{u}\|^2 + 2\,\vec{u} \cdot \vec{v} + \|\vec{v}\|^2\)
+    </div>
+    <div class="formula-display">
+      \(\|\vec{u} - \vec{v}\|^2 = \|\vec{u}\|^2 - 2\,\vec{u} \cdot \vec{v} + \|\vec{v}\|^2\)
+    </div>
+    <div class="formula-display">
+      \((\vec{u} + \vec{v}) \cdot (\vec{u} - \vec{v}) = \|\vec{u}\|^2 - \|\vec{v}\|^2\)
+    </div>
+  </div>
+
+  <h3>Conséquences : autres expressions du produit scalaire</h3>
+  <div class="property">
+    Des identités précédentes, on déduit :
+    <div class="formula-display">
+      \(\vec{u} \cdot \vec{v} = \dfrac{1}{2}\left(\|\vec{u} + \vec{v}\|^2 - \|\vec{u}\|^2 - \|\vec{v}\|^2\right)\)
+    </div>
+    <div class="formula-display">
+      \(\vec{u} \cdot \vec{v} = \dfrac{1}{2}\left(\|\vec{u}\|^2 + \|\vec{v}\|^2 - \|\vec{u} - \vec{v}\|^2\right)\)
+    </div>
+  </div>
+
+  <h3>Caractérisation de l'orthogonalité</h3>
+  <div class="property">
+    <strong>Théorème.</strong> Deux vecteurs \(\vec{u}\) et \(\vec{v}\) sont <strong>orthogonaux</strong> si et seulement si :
+    <div class="formula-display">
+      \(\vec{u} \cdot \vec{v} = 0\)
+    </div>
+    <em>Remarque :</em> Le vecteur nul est orthogonal à tout vecteur.
+  </div>
+
+  <div class="example">
+    <strong>Exemple.</strong> Les vecteurs \(\vec{u}(2\,;\,3)\) et \(\vec{v}(-3\,;\,2)\) sont orthogonaux car :
+    <br>\(\vec{u} \cdot \vec{v} = 2 \times (-3) + 3 \times 2 = -6 + 6 = 0\)
+  </div>
+</div>
+
+<!-- SECTION 5: APPLICATIONS -->
+<div id="applications" class="section">
+  <h2>5. Applications</h2>
+
+  <h3>📐 Théorème d'Al-Kashi (loi des cosinus)</h3>
+  <div class="property">
+    <strong>Théorème.</strong> Dans un triangle \(ABC\), en notant \(a = BC\), \(b = AC\), \(c = AB\) :
+    <div class="formula-display">
+      \(a^2 = b^2 + c^2 - 2bc\cos(\widehat{A})\)
+    </div>
+  </div>
+  <p><strong>Démonstration :</strong> On part de \(\overrightarrow{BC} = \overrightarrow{AC} - \overrightarrow{AB}\), donc :</p>
+  <p style="text-align:center;">\(BC^2 = \|\overrightarrow{AC} - \overrightarrow{AB}\|^2 = AC^2 + AB^2 - 2\overrightarrow{AB} \cdot \overrightarrow{AC}\)</p>
+  <p>Or \(\overrightarrow{AB} \cdot \overrightarrow{AC} = AB \times AC \times \cos(\widehat{A})\), d'où le résultat.</p>
+
+  <canvas id="canvasAlKashi" width="800" height="450"></canvas>
+  <div class="controls">
+    <label>b = AC : <input type="range" id="bSlider" min="2" max="8" value="5" step="0.1"></label>
+    <span id="bVal">5</span>
+    <label>c = AB : <input type="range" id="cSlider" min="2" max="8" value="6" step="0.1"></label>
+    <span id="cVal">6</span>
+    <label>Â (°) : <input type="range" id="angleSlider" min="10" max="170" value="60"></label>
+    <span id="angleVal">60°</span>
+  </div>
+  <div class="info-box">
+    <div class="info-item"><div class="label">a² (calculé)</div><div class="value" id="aSquared">-</div></div>
+    <div class="info-item"><div class="label">a = BC</div><div class="value" id="aVal">-</div></div>
+  </div>
+
+  <h3>📏 Calcul de longueurs et d'angles</h3>
+  <div class="example">
+    <strong>Exemple.</strong> Dans un triangle \(ABC\) : \(AB = 5\), \(AC = 7\), \(\widehat{A} = 50°\). Calculer \(BC\).
+    <br>\(BC^2 = 5^2 + 7^2 - 2 \times 5 \times 7 \times \cos(50°) = 25 + 49 - 70 \times 0{,}643 \approx 28{,}99\)
+    <br>Donc \(BC \approx 5{,}38\).
+  </div>
+
+  <h3>🔧 Vecteur normal à une droite</h3>
+  <div class="property">
+    Soit une droite \(d\) d'équation cartésienne \(ax + by + c = 0\). Alors le vecteur \(\vec{n}(a\,;\,b)\) est <strong>normal</strong> (orthogonal) à \(d\).
+  </div>
+  <div class="example">
+    <strong>Exemple.</strong> La droite d'équation \(3x - 2y + 5 = 0\) admet pour vecteur normal \(\vec{n}(3\,;\,-2)\) et pour vecteur directeur \(\vec{u}(2\,;\,3)\).
+  </div>
+
+  <h3>⚡ Application en physique : travail d'une force</h3>
+  <div class="property">
+    Le travail d'une force constante \(\vec{F}\) lors d'un déplacement \(\overrightarrow{AB}\) est :
+    <div class="formula-display">
+      \(W = \vec{F} \cdot \overrightarrow{AB} = \|\vec{F}\| \times AB \times \cos(\theta)\)
+    </div>
+  </div>
+</div>
+
+<!-- EXERCICES -->
+<div id="exercices" class="section">
+  <h2>Exercices d'application</h2>
+
+  <div class="example">
+    <h3>Exercice 1 — Calcul par projection</h3>
+    <p>Soit un carré \(ABCD\) de côté 4. Calculer \(\overrightarrow{AB} \cdot \overrightarrow{AC}\).</p>
+    <details><summary style="cursor:pointer; color:#667eea;">▶ Voir la solution</summary>
+    <p>Le projeté orthogonal de \(C\) sur \((AB)\) est \(B\), donc \(\overline{AH} = AB = 4\).</p>
+    <p>\(\overrightarrow{AB} \cdot \overrightarrow{AC} = \overline{AB} \times AB = 4 \times 4 = 16\)</p>
+    </details>
+  </div>
+
+  <div class="example">
+    <h3>Exercice 2 — Avec les coordonnées</h3>
+    <p>Soient \(\vec{u}(2\,;\,-3)\) et \(\vec{v}(5\,;\,1)\). Calculer \(\vec{u} \cdot \vec{v}\), \(\|\vec{u}\|\), \(\|\vec{v}\|\) puis l'angle entre les deux vecteurs.</p>
+    <details><summary style="cursor:pointer; color:#667eea;">▶ Voir la solution</summary>
+    <p>\(\vec{u} \cdot \vec{v} = 2 \times 5 + (-3) \times 1 = 10 - 3 = 7\)</p>
+    <p>\(\|\vec{u}\| = \sqrt{4+9} = \sqrt{13}\), \(\|\vec{v}\| = \sqrt{25+1} = \sqrt{26}\)</p>
+    <p>\(\cos(\theta) = \dfrac{7}{\sqrt{13}\sqrt{26}} = \dfrac{7}{\sqrt{338}} \approx 0{,}381\), d'où \(\theta \approx 67{,}6°\)</p>
+    </details>
+  </div>
+
+  <div class="example">
+    <h3>Exercice 3 — Orthogonalité</h3>
+    <p>Pour quelles valeurs de \(m\) les vecteurs \(\vec{u}(m\,;\,3)\) et \(\vec{v}(2\,;\,m-1)\) sont-ils orthogonaux ?</p>
+    <details><summary style="cursor:pointer; color:#667eea;">▶ Voir la solution</summary>
+    <p>\(\vec{u} \cdot \vec{v} = 2m + 3(m-1) = 2m + 3m - 3 = 5m - 3\)</p>
+    <p>Orthogonaux ⟺ \(5m - 3 = 0\) ⟺ \(m = \dfrac{3}{5}\)</p>
+    </details>
+  </div>
+
+  <div class="example">
+    <h3>Exercice 4 — Théorème d'Al-Kashi</h3>
+    <p>Dans le triangle \(ABC\) : \(AB = 8\), \(BC = 5\), \(AC = 7\). Calculer la mesure de l'angle \(\widehat{A}\).</p>
+    <details><summary style="cursor:pointer; color:#667eea;">▶ Voir la solution</summary>
+    <p>\(BC^2 = AB^2 + AC^2 - 2 \cdot AB \cdot AC \cdot \cos(\widehat{A})\)</p>
+    <p>\(25 = 64 + 49 - 112\cos(\widehat{A})\)</p>
+    <p>\(\cos(\widehat{A}) = \dfrac{88}{112} = \dfrac{11}{14} \approx 0{,}786\)</p>
+    <p>\(\widehat{A} \approx 38{,}2°\)</p>
+    </details>
+  </div>
+
+  <div class="example">
+    <h3>Exercice 5 — Identités remarquables</h3>
+    <p>Soient deux vecteurs tels que \(\|\vec{u}\| = 3\), \(\|\vec{v}\| = 4\) et \(\|\vec{u}+\vec{v}\| = 6\). Calculer \(\vec{u} \cdot \vec{v}\).</p>
+    <details><summary style="cursor:pointer; color:#667eea;">▶ Voir la solution</summary>
+    <p>\(\|\vec{u}+\vec{v}\|^2 = \|\vec{u}\|^2 + 2\vec{u}\cdot\vec{v} + \|\vec{v}\|^2\)</p>
+    <p>\(36 = 9 + 2\vec{u}\cdot\vec{v} + 16\), donc \(2\vec{u}\cdot\vec{v} = 11\), d'où \(\vec{u} \cdot \vec{v} = \dfrac{11}{2}\)</p>
+    </details>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="section">
+  <h2>Quiz interactif</h2>
+  <p>Testez vos connaissances ! Cliquez sur la bonne réponse.</p>
+
+  <div class="quiz-question">
+    <p><strong>Q1.</strong> Si \(\vec{u} \cdot \vec{v} = 0\) (avec \(\vec{u}, \vec{v}\) non nuls), alors :</p>
+    <div class="quiz-options">
+      <label><input type="radio" name="q1" onclick="checkAnswer(1, false)"> Les vecteurs sont colinéaires</label>
+      <label><input type="radio" name="q1" onclick="checkAnswer(1, true)"> Les vecteurs sont orthogonaux</label>
+      <label><input type="radio" name="q1" onclick="checkAnswer(1, false)"> Les vecteurs sont égaux</label>
+    </div>
+    <div class="feedback" id="fb1"></div>
+  </div>
+
+  <div class="quiz-question">
+    <p><strong>Q2.</strong> Pour \(\vec{u}(3\,;\,-2)\) et \(\vec{v}(4\,;\,1)\), \(\vec{u} \cdot \vec{v}\) vaut :</p>
+    <div class="quiz-options">
+      <label><input type="radio" name="q2" onclick="checkAnswer(2, false)"> 14</label>
+      <label><input type="radio" name="q2" onclick="checkAnswer(2, true)"> 10</label>
+      <label><input type="radio" name="q2" onclick="checkAnswer(2, false)"> -10</label>
+      <label><input type="radio" name="q2" onclick="checkAnswer(2, false)"> 12</label>
+    </div>
+    <div class="feedback" id="fb2"></div>
+  </div>
+
+  <div class="quiz-question">
+    <p><strong>Q3.</strong> \(\|\vec{u}\| = 5\), \(\|\vec{v}\| = 4\) et \(\theta = 90°\). Alors \(\vec{u} \cdot \vec{v}\) vaut :</p>
+    <div class="quiz-options">
+      <label><input type="radio" name="q3" onclick="checkAnswer(3, false)"> 20</label>
+      <label><input type="radio" name="q3" onclick="checkAnswer(3, true)"> 0</label>
+      <label><input type="radio" name="q3" onclick="checkAnswer(3, false)"> -20</label>
+    </div>
+    <div class="feedback" id="fb3"></div>
+  </div>
+
+  <div class="quiz-question">
+    <p><strong>Q4.</strong> Le carré scalaire \(\vec{u} \cdot \vec{u}\) est égal à :</p>
+    <div class="quiz-options">
+      <label><input type="radio" name="q4" onclick="checkAnswer(4, false)"> \(2\|\vec{u}\|\)</label>
+      <label><input type="radio" name="q4" onclick="checkAnswer(4, true)"> \(\|\vec{u}\|^2\)</label>
+      <label><input type="radio" name="q4" onclick="checkAnswer(4, false)"> \(\|\vec{u}\|\)</label>
+    </div>
+    <div class="feedback" id="fb4"></div>
+  </div>
+
+  <div class="quiz-question">
+    <p><strong>Q5.</strong> Si \(\theta = (\vec{u}, \vec{v}) = 120°\), alors \(\vec{u} \cdot \vec{v}\) est :</p>
+    <div class="quiz-options">
+      <label><input type="radio" name="q5" onclick="checkAnswer(5, false)"> Positif</label>
+      <label><input type="radio" name="q5" onclick="checkAnswer(5, true)"> Négatif</label>
+      <label><input type="radio" name="q5" onclick="checkAnswer(5, false)"> Nul</label>
+    </div>
+    <div class="feedback" id="fb5"></div>
+  </div>
+
+  <div style="text-align: center; margin-top: 20px;">
+    <p style="font-size: 1.2em;">Score : <span id="score" style="font-weight: bold; color: #667eea;">0 / 5</span></p>
+  </div>
+</div>
+
+<!-- SECTION 8 : CONTACT -->
+<div id="contact" class="section">
+  <h2>Contact</h2>
+  <h3>Prendre rendez-vous</h3>
+
+  <div class="link-grid">
+    <a class="link-card" href="https://forms.gle/JEVVRr9GfTMru5mM8" target="_blank" rel="noopener">
+      <div class="lc-icon">📋</div>
+      <div class="lc-title">Formulaire</div>
+      <div class="lc-sub">Google Forms</div>
+    </a>
+    <a class="link-card" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank" rel="noopener">
+      <div class="lc-icon">👨‍👩‍👧</div>
+      <div class="lc-title">Parents — 15 min</div>
+      <div class="lc-sub">Calendly</div>
+    </a>
+  </div>
+
+  <h3>QR Codes</h3>
+  <div class="qr-row">
+    <div class="qr-item">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&color=4a9eff&bgcolor=141d2e&data=https://forms.gle/JEVVRr9GfTMru5mM8" alt="QR Formulaire">
+      <div class="qr-lbl">Formulaire</div>
+    </div>
+    <div class="qr-item">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&color=4a9eff&bgcolor=141d2e&data=https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" alt="QR Parents">
+      <div class="qr-lbl">RDV Parents</div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <p>📚 Cours interactif sur le produit scalaire — <a href="https://eduscol.education.gouv.fr/sites/default/files/document/spe632annexe1063168pdf-84156.pdf" target="_blank" rel="noopener noreferrer">Programme de Première (BO)</a></p>
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
